@@ -1341,7 +1341,6 @@ gst_gl_download_element_prepare_output_buffer (GstBaseTransform * bt,
   gint i, n;
 
 #if GST_GL_HAVE_PHYMEM || GST_GL_HAVE_DMABUFHEAPS
-  GstCaps *src_caps = gst_pad_get_current_caps (bt->srcpad);
   GstGLMemory *glmem;
 
   glmem = (GstGLMemory *) gst_buffer_peek_memory (inbuf, 0);
@@ -1350,24 +1349,8 @@ gst_gl_download_element_prepare_output_buffer (GstBaseTransform * bt,
 #if GST_GL_HAVE_DMABUFHEAPS
   if (gst_is_gl_memory_dma ((GstMemory *) glmem)) {
     GstGLContext *context = GST_GL_BASE_FILTER (bt)->context;
-    GstVideoInfo info;
 
-    gst_video_info_from_caps (&info, src_caps);
-    *outbuf = gst_gl_memory_dma_buffer_to_gstbuffer (context, &info, inbuf);
-
-    GST_DEBUG_OBJECT (dl, "gl download with dma buf.");
-
-    return GST_FLOW_OK;
-  }
-#endif
-
-#if GST_GL_HAVE_DMABUFHEAPS
-  if (gst_is_gl_memory_dma ((GstMemory *) glmem)) {
-    GstGLContext *context = GST_GL_BASE_FILTER (bt)->context;
-    GstVideoInfo info;
-
-    gst_video_info_from_caps (&info, src_caps);
-    *outbuf = gst_gl_memory_dma_buffer_to_gstbuffer (context, &info, inbuf);
+    *outbuf = gst_gl_memory_dma_buffer_to_gstbuffer (context, &glmem->info, inbuf);
 
     GST_DEBUG_OBJECT (dl, "gl download with dma buf.");
 
@@ -1377,13 +1360,9 @@ gst_gl_download_element_prepare_output_buffer (GstBaseTransform * bt,
 
 #if GST_GL_HAVE_PHYMEM
   if (gst_is_gl_physical_memory ((GstMemory *) glmem)) {
-    GstVideoInfo info;
     GstGLContext *context = GST_GL_BASE_FILTER (bt)->context;
 
-    src_caps = gst_pad_get_current_caps (bt->srcpad);
-
-    gst_video_info_from_caps (&info, src_caps);
-    *outbuf = gst_gl_phymem_buffer_to_gstbuffer (context, &info, inbuf);
+    *outbuf = gst_gl_phymem_buffer_to_gstbuffer (context, &glmem->info, inbuf);
 
     GST_DEBUG_OBJECT (dl, "gl download with direct viv.");
 
