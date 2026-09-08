@@ -3837,6 +3837,10 @@ _do_convert (GstGLContext * context, GstGLColorConvert * convert)
           convert->outbuf);
     }
     gst_gl_sync_meta_set_sync_point (sync_meta, convert->context);
+
+    /* prevent input texture from being released while output is in use
+     * just like what gstglfilter.c doing in gst_gl_filter_transform() */
+    gst_buffer_add_parent_buffer_meta (convert->outbuf, convert->inbuf);
   }
 
   convert->priv->result = res;
